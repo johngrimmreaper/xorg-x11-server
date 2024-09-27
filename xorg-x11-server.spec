@@ -2,8 +2,7 @@
 %undefine _hardened_build
 %undefine _strict_symbol_defs_build
 
-# Released ABI versions.  Have to keep these manually in sync with the
-# source because rpm is a terrible language.
+# Released ABI versions:
 %global ansic_major 0
 %global ansic_minor 4
 %global videodrv_major 25
@@ -15,39 +14,36 @@
 
 %global pkgname xorg-server
 
-Summary:   X.Org X11 X server
-Name:      xorg-x11-server
-Version:   21.1.13
-Release:   3%{?dist}
-URL:       http://www.x.org
+Summary:    X.Org X11 X server
+Name:       xorg-x11-server
+Version:    21.1.13
+Release:    3%{?dist}
+URL:        http://www.x.org
 # SPDX
-License:   Adobe-Display-PostScript AND BSD-3-Clause AND DEC-3-Clause AND HPND AND HPND-sell-MIT-disclaimer-xserver AND HPND-sell-variant AND ICU AND ISC AND MIT AND MIT-open-group AND NTP AND SGI-B-2.0 AND SMLNJ AND X11 AND X11-distribute-modifications-variant
+License:    Adobe-Display-PostScript AND BSD-3-Clause AND DEC-3-Clause AND HPND AND HPND-sell-MIT-disclaimer-xserver AND HPND-sell-variant AND ICU AND ISC AND MIT AND MIT-open-group AND NTP AND SGI-B-2.0 AND SMLNJ AND X11 AND X11-distribute-modifications-variant
 
-Source0:   https://www.x.org/pub/individual/xserver/%{pkgname}-%{version}.tar.xz
+Source0:    https://www.x.org/pub/individual/xserver/%{pkgname}-%{version}.tar.xz
 
 Source10:   xserver.pamd
-
 # "useful" xvfb-run script
-Source20:  http://svn.exactcode.de/t2/trunk/package/xorg/xorg-server/xvfb-run.sh
-
+Source20:   http://svn.exactcode.de/t2/trunk/package/xorg/xorg-server/xvfb-run.sh
 # for requires generation in drivers
-Source30: xserver-sdk-abi-requires
-
+Source30:   xserver-sdk-abi-requires
 # maintainer convenience script
-Source40: driver-abi-rebuild.sh
+Source40:   driver-abi-rebuild.sh
 
 # From Debian use intel ddx driver only for gen4 and older chipsets
-Patch1: 06_use-intel-only-on-pre-gen4.diff
+Patch0:     06_use-intel-only-on-pre-gen4.diff
 # Default to xf86-video-modesetting on GeForce 8 and newer
-Patch2: 0001-xfree86-use-modesetting-driver-by-default-on-GeForce.patch
+Patch1:     0001-xfree86-use-modesetting-driver-by-default-on-GeForce.patch
 # Default to va_gl on intel i965 as we use the modesetting drv there
 # va_gl should probably just be the default everywhere ?
-Patch3: 0001-xf86-dri2-Use-va_gl-as-vdpau_driver-for-Intel-i965-G.patch
+Patch2:     0001-xf86-dri2-Use-va_gl-as-vdpau_driver-for-Intel-i965-G.patch
 # because the display-managers are not ready yet, do not upstream
-Patch6: 0001-Fedora-hack-Make-the-suid-root-wrapper-always-start-.patch
+Patch3:     0001-Fedora-hack-Make-the-suid-root-wrapper-always-start-.patch
 # Fix compilation error on i686 (21.1.14+)
 # https://gitlab.freedesktop.org/xorg/xserver/-/commit/8407181c7dfe14086d99697af0b86120320ab73e
-Patch1024: 0001-ephyr-Fix-incompatible-pointer-type-build-error.patch
+Patch4:     0001-ephyr-Fix-incompatible-pointer-type-build-error.patch
 
 BuildRequires:  bison
 BuildRequires:  flex
@@ -119,113 +115,110 @@ BuildRequires:  xorg-x11-util-macros >= 1.17
 BuildRequires:  xorg-x11-xtrans-devel >= 1.3.2
 
 %description
-X.Org X11 X server
+X.Org X11 X server.
 
 
-%package common
-Summary: Xorg server common files
-Requires: pixman >= 0.30.0
-Requires: xkeyboard-config xkbcomp
+%package        common
+Summary:        Xorg server common files
+Requires:       pixman
+Requires:       xkbcomp
+Requires:       xkeyboard-config
 
-%description common
+%description    common
 Common files shared among all X servers.
 
 
-%package Xorg
-Summary: Xorg X server
-Provides: Xorg = %{version}-%{release}
-Provides: Xserver
+%package        Xorg
+Summary:        Xorg X server
+Requires:       libEGL
+Requires:       system-setup-keyboard
+Requires:       xorg-x11-drv-libinput
+Requires:       xorg-x11-server-common >= %{version}-%{release}
+Provides:       Xorg = %{version}-%{release}
+Provides:       Xserver
 # HdG: This should be moved to the wrapper package once the wrapper gets
 # its own sub-package:
-Provides: xorg-x11-server-wrapper = %{version}-%{release}
-Provides: xserver-abi(ansic-%{ansic_major}) = %{ansic_minor}
-Provides: xserver-abi(videodrv-%{videodrv_major}) = %{videodrv_minor}
-Provides: xserver-abi(xinput-%{xinput_major}) = %{xinput_minor}
-Provides: xserver-abi(extension-%{extension_major}) = %{extension_minor}
+Provides:       xorg-x11-server-wrapper = %{version}-%{release}
+Provides:       xserver-abi(ansic-%{ansic_major}) = %{ansic_minor}
+Provides:       xserver-abi(videodrv-%{videodrv_major}) = %{videodrv_minor}
+Provides:       xserver-abi(xinput-%{xinput_major}) = %{xinput_minor}
+Provides:       xserver-abi(extension-%{extension_major}) = %{extension_minor}
 # Dropped from xorg-x11-server-21.1
 # https://gitlab.freedesktop.org/xorg/xserver/-/commit/b3b81c8c2090cd49410960a021baf0d27fdd2ab3
-Obsoletes: xorg-x11-server-Xdmx < 1.20.15
+Obsoletes:      xorg-x11-server-Xdmx < 1.20.15
 
-Requires: xorg-x11-server-common >= %{version}-%{release}
-Requires: system-setup-keyboard
-Requires: xorg-x11-drv-libinput
-Requires: libEGL
-
-%description Xorg
-X.org X11 is an open source implementation of the X Window System.  It
-provides the basic low level functionality which full fledged
-graphical user interfaces (GUIs) such as GNOME and KDE are designed
-upon.
+%description    Xorg
+X.org X11 is an open source implementation of the X Window System. It provides
+the basic low level functionality which full fledged graphical user interfaces
+(GUIs) such as GNOME and KDE are designed upon.
 
 
-%package Xnest
-Summary: A nested server
-Requires: xorg-x11-server-common >= %{version}-%{release}
-Provides: Xnest
+%package        Xnest
+Summary:        A nested server
+Requires:       xorg-x11-server-common >= %{version}-%{release}
+Provides:       Xnest
 
-%description Xnest
-Xnest is an X server which has been implemented as an ordinary
-X application.  It runs in a window just like other X applications,
-but it is an X server itself in which you can run other software.  It
-is a very useful tool for developers who wish to test their
-applications without running them on their real X server.
+%description    Xnest
+Xnest is an X server which has been implemented as an ordinary X application. It
+runs in a window just like other X applications, but it is an X server itself in
+which you can run other software. It is a very useful tool for developers who
+wish to test their applications without running them on their real X server.
 
 
-%package Xvfb
-Summary: A X Windows System virtual framebuffer X server
+%package        Xvfb
+Summary:        A X Windows System virtual framebuffer X server
 # xvfb-run is GPLv2, rest is MIT
-License: MIT and GPLv2
-Requires: xorg-x11-server-common >= %{version}-%{release}
+License:        MIT and GPLv2
+Requires:       xorg-x11-server-common >= %{version}-%{release}
 # required for xvfb-run
-Requires: xorg-x11-xauth
-Requires: util-linux
-Provides: Xvfb
+Requires:       xorg-x11-xauth
+Provides:       Xvfb
+Requires:       util-linux
 
-%description Xvfb
-Xvfb (X Virtual Frame Buffer) is an X server that is able to run on
-machines with no display hardware and no physical input devices.
-Xvfb simulates a dumb framebuffer using virtual memory.  Xvfb does
-not open any devices, but behaves otherwise as an X display.  Xvfb
-is normally used for testing servers.
-
-
-%package Xephyr
-Summary: A nested server
-Requires: xorg-x11-server-common >= %{version}-%{release}
-Provides: Xephyr
-
-%description Xephyr
-Xephyr is an X server which has been implemented as an ordinary
-X application.  It runs in a window just like other X applications,
-but it is an X server itself in which you can run other software.  It
-is a very useful tool for developers who wish to test their
-applications without running them on their real X server.  Unlike
-Xnest, Xephyr renders to an X image rather than relaying the
-X protocol, and therefore supports the newer X extensions like
-Render and Composite.
+%description    Xvfb
+Xvfb (X Virtual Frame Buffer) is an X server that is able to run on machines
+with no display hardware and no physical input devices. Xvfb simulates a dumb
+framebuffer using virtual memory. Xvfb does not open any devices, but behaves
+otherwise as an X display. Xvfb is normally used for testing servers.
 
 
-%package devel
-Summary: SDK for X server driver module development
-Requires: xorg-x11-util-macros
-Requires: xorg-x11-proto-devel
-Requires: libXfont2-devel
-Requires: pkgconfig pixman-devel libpciaccess-devel
-Provides: xorg-x11-server-static
+%package        Xephyr
+Summary:        A nested server
+Requires:       xorg-x11-server-common >= %{version}-%{release}
+Provides:       Xephyr
+
+%description    Xephyr
+Xephyr is an X server which has been implemented as an ordinary X application.
+It runs in a window just like other X applications, but it is an X server itself
+in which you can run other software. It is a very useful tool for developers who
+wish to test their applications without running them on their real X server.
+Unlike Xnest, Xephyr renders to an X image rather than relaying the X protocol,
+and therefore supports the newer X extensions like Render and Composite.
+
+
+%package        devel
+Summary:        SDK for X server driver module development
+Requires:       libpciaccess-devel
+Requires:       libXfont2-devel
+Requires:       xorg-x11-proto-devel
+Requires:       xorg-x11-util-macros
+Requires:       pixman-devel
+Requires:       pkgconfig
+Provides:       xorg-x11-server-static
 
 %description devel
 The SDK package provides the developmental files which are necessary for
-developing X server driver modules, and for compiling driver modules
-outside of the standard X11 source code tree.  Developers writing video
-drivers, input drivers, or other X modules should install this package.
+developing X server driver modules, and for compiling driver modules outside of
+the standard X11 source code tree. Developers writing video drivers, input
+drivers, or other X modules should install this package.
 
 
-%package source
-Summary: Xserver source code required to build VNC server (Xvnc)
-BuildArch: noarch
+%package        source
+Summary:        Xserver source code required to build VNC server (Xvnc)
+BuildArch:      noarch
 
-%description source
-Xserver source code needed to build VNC server (Xvnc)
+%description        source
+Xserver source code needed to build VNC server (Xvnc).
 
 
 %prep
@@ -316,18 +309,15 @@ test `getminor extension` == %{extension_minor}
 %install
 %meson_install
 
-install -D -m 0644 -p xkb/README.compiled $RPM_BUILD_ROOT%{_localstatedir}/lib/xkb/README.compiled
-
-mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/pam.d
-install -m 644 %{SOURCE10} $RPM_BUILD_ROOT%{_sysconfdir}/pam.d/xserver
+install -D -m 0644 -p xkb/README.compiled %{buildroot}%{_localstatedir}/lib/xkb/README.compiled
+install -D -m 0644 %{SOURCE10} %{buildroot}%{_sysconfdir}/pam.d/xserver
 
 # make sure the (empty) /etc/X11/xorg.conf.d is there, system-setup-keyboard
 # relies on it more or less.
-mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/X11/xorg.conf.d
+mkdir -p %{buildroot}%{_sysconfdir}/X11/xorg.conf.d
 
-install -m 755 %{SOURCE30} $RPM_BUILD_ROOT%{_bindir}/xserver-sdk-abi-requires
-
-install -m 0755 %{SOURCE20} $RPM_BUILD_ROOT%{_bindir}/xvfb-run
+install -D -m 0755 %{SOURCE30} %{buildroot}%{_bindir}/xserver-sdk-abi-requires
+install -D -m 0755 %{SOURCE20} %{buildroot}%{_bindir}/xvfb-run
 
 # Make the source package
 %global xserver_source_dir %{_datadir}/xorg-x11-server-source
@@ -350,10 +340,10 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 # Remove unwanted files/dirs
 {
-    find $RPM_BUILD_ROOT -type f -name '*.la' | xargs rm -f -- || :
+    find %{buildroot} -type f -name '*.la' | xargs rm -f -- || :
 # wtf
 %ifnarch %{ix86} x86_64
-    rm -f $RPM_BUILD_ROOT%{_libdir}/xorg/modules/lib{int10,vbe}.so
+    rm -f %{buildroot}%{_libdir}/xorg/modules/lib{int10,vbe}.so
 %endif
 }
 
@@ -367,13 +357,13 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 %files Xorg
 %config %attr(0644,root,root) %{_sysconfdir}/pam.d/xserver
+%{_bindir}/gtf
 %{_bindir}/X
 %{_bindir}/Xorg
 %{_libexecdir}/Xorg
 # Disable until module loading is audited
 # %attr(0711,root,root) %caps(cap_sys_admin,cap_sys_rawio,cap_dac_override=pe)
 %attr(4755, root, root) %{_libexecdir}/Xorg.wrap
-%{_bindir}/gtf
 %dir %{_libdir}/xorg
 %dir %{_libdir}/xorg/modules
 %dir %{_libdir}/xorg/modules/drivers
@@ -382,27 +372,27 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 %{_libdir}/xorg/modules/extensions/libglx.so
 %dir %{_libdir}/xorg/modules/input
 %{_libdir}/xorg/modules/input/inputtest_drv.so
-%{_libdir}/xorg/modules/libfbdevhw.so
 %{_libdir}/xorg/modules/libexa.so
+%{_libdir}/xorg/modules/libfbdevhw.so
 #%%{_libdir}/xorg/modules/libfb.so
 %{_libdir}/xorg/modules/libglamoregl.so
+%if !0%{?rhel}
+%{_libdir}/xorg/modules/libint10.so
+%endif
 %{_libdir}/xorg/modules/libshadow.so
 %{_libdir}/xorg/modules/libshadowfb.so
 %{_libdir}/xorg/modules/libvgahw.so
 %{_libdir}/xorg/modules/libwfb.so
-%if !0%{?rhel}
-%{_libdir}/xorg/modules/libint10.so
-%endif
 %{_mandir}/man1/gtf.1*
 %{_mandir}/man1/Xorg.1*
 %{_mandir}/man1/Xorg.wrap.1*
-%{_mandir}/man4/fbdevhw.4*
 %{_mandir}/man4/exa.4*
-%{_mandir}/man4//inputtestdrv.4*
+%{_mandir}/man4/fbdevhw.4*
+%{_mandir}/man4/inputtestdrv.4*
 %{_mandir}/man4/modesetting.4*
-%{_mandir}/man5/Xwrapper.config.5*
 %{_mandir}/man5/xorg.conf.5*
 %{_mandir}/man5/xorg.conf.d.5*
+%{_mandir}/man5/Xwrapper.config.5*
 %dir %{_sysconfdir}/X11/xorg.conf.d
 %dir %{_datadir}/X11/xorg.conf.d
 %{_datadir}/X11/xorg.conf.d/10-quirks.conf
@@ -422,7 +412,6 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 %files devel
 %doc COPYING
-#{_docdir}/xorg-server
 %{_bindir}/xserver-sdk-abi-requires
 %{_libdir}/pkgconfig/xorg-server.pc
 %dir %{_includedir}/xorg
@@ -438,6 +427,7 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 - Switch to meson, drop no longer required patch.
 - Drop Obsoletes/Provides that have been removed in ~2014.
 - Add build depdendencies as they are searched by meson.
+- Format SPEC file.
 
 * Thu Sep 26 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-2
 - Drop support for building snapshots. If they need to be built, there are
