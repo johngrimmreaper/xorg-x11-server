@@ -18,7 +18,7 @@
 Summary:   X.Org X11 X server
 Name:      xorg-x11-server
 Version:   21.1.13
-Release:   2%{?dist}
+Release:   3%{?dist}
 URL:       http://www.x.org
 # SPDX
 License:   Adobe-Display-PostScript AND BSD-3-Clause AND DEC-3-Clause AND HPND AND HPND-sell-MIT-disclaimer-xserver AND HPND-sell-variant AND ICU AND ISC AND MIT AND MIT-open-group AND NTP AND SGI-B-2.0 AND SMLNJ AND X11 AND X11-distribute-modifications-variant
@@ -45,24 +45,15 @@ Patch2: 0001-xfree86-use-modesetting-driver-by-default-on-GeForce.patch
 Patch3: 0001-xf86-dri2-Use-va_gl-as-vdpau_driver-for-Intel-i965-G.patch
 # because the display-managers are not ready yet, do not upstream
 Patch6: 0001-Fedora-hack-Make-the-suid-root-wrapper-always-start-.patch
-# Not sure anyone else cares about this so let's keep this Fedora-only for now
-# Upstream PR for the meson.build equivalent is here, so we can drop this patch
-# when we start building with meson.
-# https://gitlab.freedesktop.org/xorg/xserver/-/merge_requests/1001`
-Patch7: 0001-configure.ac-search-for-the-fontrootdir-ourselves.patch
 # Fix compilation error on i686 (21.1.14+)
 # https://gitlab.freedesktop.org/xorg/xserver/-/commit/8407181c7dfe14086d99697af0b86120320ab73e
 Patch1024: 0001-ephyr-Fix-incompatible-pointer-type-build-error.patch
 
-## Add new patches above; Fedora-specific patches below
-
-
+BuildRequires: gcc
 BuildRequires: make
+BuildRequires: meson
 BuildRequires: systemtap-sdt-devel
 BuildRequires: git-core
-BuildRequires: automake
-BuildRequires: autoconf
-BuildRequires: libtool
 BuildRequires: pkgconfig
 BuildRequires: xorg-x11-util-macros >= 1.17
 
@@ -102,11 +93,8 @@ BuildRequires: kernel-headers
 BuildRequires: audit-libs-devel
 BuildRequires: libselinux-devel >= 2.0.86-1
 BuildRequires: libudev-devel
-# libunwind is Exclusive for the following arches
-%ifarch aarch64 %{arm} hppa ia64 mips ppc ppc64 %{ix86} x86_64
 %if !0%{?rhel}
 BuildRequires: libunwind-devel
-%endif
 %endif
 
 BuildRequires: pkgconfig(xcb-aux)
@@ -258,52 +246,71 @@ test `getmajor extension` == %{extension_major}
 test `getminor extension` == %{extension_minor}
 
 %build
+%meson \
+    -D agp=auto \
+    -D builder_string="Build ID: %{name} %{version}-%{release}" \
+    -D default_font_path="catalogue:/etc/X11/fontpath.d,built-ins" \
+    -D devel-docs=false \
+    -D dga=true \
+    -D docs-pdf=false \
+    -D docs=false \
+    -D dpms=true \
+    -D dri1=false \
+    -D dri2=true \
+    -D dri3=%{?!rhel:true}%{?rhel:false} \
+    -D drm=true \
+    -D dtrace=false \
+    -D fallback_input_driver=libinput \
+    -D glamor=true \
+    -D glx=true \
+    -D hal=false \
+    -D input_thread=true \
+    -D int10=%{?!rhel:auto}%{?rhel:false} \
+    -D ipv6=true \
+    -D libunwind=%{?!rhel:true}%{?rhel:false} \
+    -D linux_acpi=false \
+    -D linux_apm=false \
+    -D listen_local=true \
+    -D listen_tcp=false \
+    -D listen_unix=true \
+    -D log_dir="%{_localstatedir}/log" \
+    -D mitshm=auto \
+    -D module_dir="%{_libdir}/xorg/modules" \
+    -D pciaccess=true \
+    -D screensaver=true \
+    -D secure-rpc=false \
+    -D sha1=libcrypto \
+    -D suid_wrapper=true \
+    -D systemd_logind=true \
+    -D udev_kms=true \
+    -D udev=true \
+    -D vgahw=true \
+    -D xace=true \
+    -D xcsecurity=true \
+    -D xdm-auth-1=true \
+    -D xdmcp=true \
+    -D xephyr=true \
+    -D xf86bigfont=false \
+    -D xf86-input-inputtest=true \
+    -D xinerama=true \
+    -D xkb_output_dir="%{_localstatedir}/lib/xkb" \
+    -D xnest=true \
+    -D xorg=true \
+    -D xpbproxy=false \
+    -D xquartz=false \
+    -D xres=true \
+    -D xselinux=true \
+    -D xvfb=true \
+    -D xvmc=true \
+    -D xv=true \
+    -D xwin=false
 
-%if !0%{?rhel}
-%ifarch %{ix86} x86_64
-%global int10_arch 1
-%endif
-%endif
-
-%if %{undefined int10_arch}
-%global no_int10 --disable-vbe --disable-int10-module
-%endif
-
-%global kdrive --enable-kdrive --enable-xephyr --disable-xfake --disable-xfbdev
-%global xservers --enable-xvfb --enable-xnest %{kdrive} --enable-xorg
-%global default_font_path "catalogue:/etc/X11/fontpath.d,built-ins"
-%global dri_flags --disable-dri --enable-dri2 %{?!rhel:--enable-dri3} --enable-suid-wrapper --enable-glamor
-
-autoreconf -f -v --install || exit 1
-
-%configure %{xservers} \
-	--enable-dependency-tracking \
-	--disable-static \
-	--with-pic \
-	%{?no_int10} \
-	--with-default-font-path=%{default_font_path} \
-	--with-module-dir=%{_libdir}/xorg/modules \
-	--with-builderstring="Build ID: %{name} %{version}-%{release}" \
-	--with-os-name="$(hostname -s) $(uname -r)" \
-	--with-xkb-output=%{_localstatedir}/lib/xkb \
-        --without-dtrace \
-	--disable-linux-acpi --disable-linux-apm \
-	--enable-xselinux --enable-record --enable-present \
-        --enable-xcsecurity \
-	--enable-config-udev \
-	--disable-unit-tests \
-	--enable-dmx \
-	--disable-xwayland \
-	%{dri_flags} \
-	${CONFIGURE}
-
-make V=1 %{?_smp_mflags}
-
+%meson_build
 
 %install
-%make_install
+%meson_install
 
-mkdir -p $RPM_BUILD_ROOT%{_libdir}/xorg/modules/{drivers,input}
+install -D -m 0644 -p xkb/README.compiled $RPM_BUILD_ROOT%{_localstatedir}/lib/xkb/README.compiled
 
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/pam.d
 install -m 644 %{SOURCE10} $RPM_BUILD_ROOT%{_sysconfdir}/pam.d/xserver
@@ -331,7 +338,7 @@ cp {,%{inst_srcdir}/}hw/xfree86/Xorg.sh.in
 cp xkb/README.compiled %{inst_srcdir}/xkb
 cp hw/xfree86/xorgconf.cpp %{inst_srcdir}/hw/xfree86
 
-find . -type f | egrep '.*\.(c|h|am|ac|inc|m4|h.in|pc.in|man.pre|pl|txt)$' |
+find . -type f -not -path "./%{_vpath_builddir}/*" | egrep '.*\.(c|h|am|ac|inc|m4|h.in|pc.in|man.pre|pl|txt)$' |
 xargs tar cf - | (cd %{inst_srcdir} && tar xf -)
 find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
@@ -352,19 +359,14 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 %dir %{_localstatedir}/lib/xkb
 %{_localstatedir}/lib/xkb/README.compiled
 
-%if 1
-%global Xorgperms %attr(4755, root, root)
-%else
-# disable until module loading is audited
-%global Xorgperms %attr(0711,root,root) %caps(cap_sys_admin,cap_sys_rawio,cap_dac_override=pe)
-%endif
-
 %files Xorg
 %config %attr(0644,root,root) %{_sysconfdir}/pam.d/xserver
 %{_bindir}/X
 %{_bindir}/Xorg
 %{_libexecdir}/Xorg
-%{Xorgperms} %{_libexecdir}/Xorg.wrap
+# Disable until module loading is audited
+# %attr(0711,root,root) %caps(cap_sys_admin,cap_sys_rawio,cap_dac_override=pe)
+%attr(4755, root, root) %{_libexecdir}/Xorg.wrap
 %{_bindir}/gtf
 %dir %{_libdir}/xorg
 %dir %{_libdir}/xorg/modules
@@ -382,9 +384,8 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 %{_libdir}/xorg/modules/libshadowfb.so
 %{_libdir}/xorg/modules/libvgahw.so
 %{_libdir}/xorg/modules/libwfb.so
-%if %{defined int10_arch}
+%if !0%{?rhel}
 %{_libdir}/xorg/modules/libint10.so
-#%%{_libdir}/xorg/modules/libvbe.so
 %endif
 %{_mandir}/man1/gtf.1*
 %{_mandir}/man1/Xorg.1*
@@ -427,6 +428,9 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 
 %changelog
+* Fri Sep 27 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-3
+- Switch to meson, drop no longer required patch.
+
 * Thu Sep 26 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-2
 - Drop support for building snapshots. If they need to be built, there are
   anyway more simpler ways.
