@@ -49,60 +49,74 @@ Patch6: 0001-Fedora-hack-Make-the-suid-root-wrapper-always-start-.patch
 # https://gitlab.freedesktop.org/xorg/xserver/-/commit/8407181c7dfe14086d99697af0b86120320ab73e
 Patch1024: 0001-ephyr-Fix-incompatible-pointer-type-build-error.patch
 
-BuildRequires: gcc
-BuildRequires: make
-BuildRequires: meson
-BuildRequires: systemtap-sdt-devel
-BuildRequires: git-core
-BuildRequires: pkgconfig
-BuildRequires: xorg-x11-util-macros >= 1.17
-
-BuildRequires: xorg-x11-proto-devel >= 7.7-10
-
-BuildRequires: dbus-devel
-BuildRequires: libepoxy-devel
-BuildRequires: systemd-devel
-BuildRequires: xorg-x11-xtrans-devel >= 1.3.2
-BuildRequires: libXfont2-devel
-BuildRequires: libXau-devel
-BuildRequires: libxkbfile-devel
-BuildRequires: libXres-devel
-BuildRequires: libfontenc-devel
-BuildRequires: libXtst-devel
-BuildRequires: libXdmcp-devel
-BuildRequires: libX11-devel
-BuildRequires: libXext-devel
-BuildRequires: libXinerama-devel
-BuildRequires: libXi-devel
-
-BuildRequires: pkgconfig(epoxy)
-BuildRequires: pkgconfig(xshmfence) >= 1.1
-BuildRequires: libXv-devel
-BuildRequires: pixman-devel >= 0.30.0
-BuildRequires: libpciaccess-devel >= 0.13.1
-BuildRequires: openssl-devel
-BuildRequires: bison
-BuildRequires: flex
-BuildRequires: mesa-libGL-devel >= 9.2
-BuildRequires: mesa-libEGL-devel
-BuildRequires: mesa-libgbm-devel
-# XXX silly...
-BuildRequires: libdrm-devel >= 2.4.0
-BuildRequires: kernel-headers
-
-BuildRequires: audit-libs-devel
-BuildRequires: libselinux-devel >= 2.0.86-1
-BuildRequires: libudev-devel
+BuildRequires:  bison
+BuildRequires:  flex
+BuildRequires:  gcc
+BuildRequires:  kernel-headers
+BuildRequires:  libXi-devel
+BuildRequires:  libXinerama-devel
+BuildRequires:  libXres-devel
+BuildRequires:  libXv-devel
+BuildRequires:  make
+BuildRequires:  mesa-libEGL-devel
+BuildRequires:  mesa-libGL-devel >= 9.2
+BuildRequires:  meson
+BuildRequires:  pkgconfig
+BuildRequires:  pkgconfig(audit)
+BuildRequires:  pkgconfig(bigreqsproto) >= 1.1.0
+BuildRequires:  pkgconfig(compositeproto) >= 0.4
+BuildRequires:  pkgconfig(damageproto) >= 1.1
+BuildRequires:  pkgconfig(dbus-1) >= 1.0
+BuildRequires:  pkgconfig(dri2proto) >= 2.8
+BuildRequires:  pkgconfig(dri3proto) >= 1.2
+BuildRequires:  pkgconfig(epoxy)
+BuildRequires:  pkgconfig(epoxy) >= 1.5.4
+BuildRequires:  pkgconfig(fixesproto) >= 6.0
+BuildRequires:  pkgconfig(fontsproto) >= 2.1.3
+BuildRequires:  pkgconfig(gbm) >= 10.2
+BuildRequires:  pkgconfig(inputproto) >= 2.3.99.1
+BuildRequires:  pkgconfig(kbproto) >= 1.0.3
+BuildRequires:  pkgconfig(libdrm) >= 2.4.89
+BuildRequires:  pkgconfig(libselinux) >= 2.0.86
+BuildRequires:  pkgconfig(libsystemd) >= 209
+BuildRequires:  pkgconfig(libudev) >= 143
 %if !0%{?rhel}
-BuildRequires: libunwind-devel
+BuildRequires:  pkgconfig(libunwind)
 %endif
-
-BuildRequires: pkgconfig(xcb-aux)
-BuildRequires: pkgconfig(xcb-image)
-BuildRequires: pkgconfig(xcb-icccm)
-BuildRequires: pkgconfig(xcb-keysyms)
-BuildRequires: pkgconfig(xcb-renderutil)
-BuildRequires: pkgconfig(libxcvt)
+BuildRequires:  pkgconfig(libxcvt)
+BuildRequires:  pkgconfig(openssl)
+BuildRequires:  pkgconfig(pciaccess) >= 0.12.901
+BuildRequires:  pkgconfig(pixman-1)
+BuildRequires:  pkgconfig(randrproto) >= 1.6.0
+BuildRequires:  pkgconfig(recordproto) >= 1.13.99.1
+BuildRequires:  pkgconfig(renderproto) >= 0.11
+BuildRequires:  pkgconfig(resourceproto) >= 1.2.0
+BuildRequires:  pkgconfig(scrnsaverproto) >= 1.1
+BuildRequires:  pkgconfig(videoproto)
+BuildRequires:  pkgconfig(x11)
+BuildRequires:  pkgconfig(x11-xcb)
+BuildRequires:  pkgconfig(xau)
+BuildRequires:  pkgconfig(xcb-aux)
+BuildRequires:  pkgconfig(xcb-icccm)
+BuildRequires:  pkgconfig(xcb-image)
+BuildRequires:  pkgconfig(xcb-keysyms)
+BuildRequires:  pkgconfig(xcb-renderutil)
+BuildRequires:  pkgconfig(xcmiscproto) >= 1.2.0
+BuildRequires:  pkgconfig(xdmcp)
+BuildRequires:  pkgconfig(xext) >= 1.0.99.4
+BuildRequires:  pkgconfig(xextproto) >= 7.2.99.901
+BuildRequires:  pkgconfig(xf86bigfontproto) >= 1.2.0
+BuildRequires:  pkgconfig(xf86vidmodeproto) >= 2.2.99.1
+BuildRequires:  pkgconfig(xfont2) >= 2.0
+BuildRequires:  pkgconfig(xineramaproto)
+BuildRequires:  pkgconfig(xkbfile)
+BuildRequires:  pkgconfig(xproto) >= 7.0.31
+BuildRequires:  pkgconfig(xshmfence) >= 1.1
+BuildRequires:  pkgconfig(xtrans) >= 1.3.5
+BuildRequires:  pkgconfig(xtrans) >= 1.3.5
+BuildRequires:  systemtap-sdt-devel
+BuildRequires:  xorg-x11-util-macros >= 1.17
+BuildRequires:  xorg-x11-xtrans-devel >= 1.3.2
 
 %description
 X.Org X11 X server
@@ -423,6 +437,7 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 * Fri Sep 27 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-3
 - Switch to meson, drop no longer required patch.
 - Drop Obsoletes/Provides that have been removed in ~2014.
+- Add build depdendencies as they are searched by meson.
 
 * Thu Sep 26 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-2
 - Drop support for building snapshots. If they need to be built, there are
