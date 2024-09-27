@@ -128,12 +128,6 @@ Provides: xserver-abi(ansic-%{ansic_major}) = %{ansic_minor}
 Provides: xserver-abi(videodrv-%{videodrv_major}) = %{videodrv_minor}
 Provides: xserver-abi(xinput-%{xinput_major}) = %{xinput_minor}
 Provides: xserver-abi(extension-%{extension_major}) = %{extension_minor}
-Obsoletes: xorg-x11-glamor < %{version}-%{release}
-Provides: xorg-x11-glamor = %{version}-%{release}
-Obsoletes: xorg-x11-drv-modesetting < %{version}-%{release}
-Provides: xorg-x11-drv-modesetting = %{version}-%{release}
-# Dropped from F25
-Obsoletes: xorg-x11-drv-vmmouse < 13.1.0-4
 # Dropped from xorg-x11-server-21.1
 # https://gitlab.freedesktop.org/xorg/xserver/-/commit/b3b81c8c2090cd49410960a021baf0d27fdd2ab3
 Obsoletes: xorg-x11-server-Xdmx < 1.20.15
@@ -204,8 +198,6 @@ Requires: xorg-x11-proto-devel
 Requires: libXfont2-devel
 Requires: pkgconfig pixman-devel libpciaccess-devel
 Provides: xorg-x11-server-static
-Obsoletes: xorg-x11-glamor-devel < %{version}-%{release}
-Provides: xorg-x11-glamor-devel = %{version}-%{release}
 
 %description devel
 The SDK package provides the developmental files which are necessary for
@@ -430,6 +422,7 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 %changelog
 * Fri Sep 27 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-3
 - Switch to meson, drop no longer required patch.
+- Drop Obsoletes/Provides that have been removed in ~2014.
 
 * Thu Sep 26 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-2
 - Drop support for building snapshots. If they need to be built, there are
