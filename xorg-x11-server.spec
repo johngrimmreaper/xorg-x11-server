@@ -14,6 +14,12 @@
 
 %global pkgname xorg-server
 
+%ifarch %{ix86} x86_64
+%bcond int10 %[!0%{?rhel}]
+%endif
+
+%bcond unwind %[!0%{?rhel}]
+
 Summary:    X.Org X11 X server
 Name:       xorg-x11-server
 Version:    21.1.13
@@ -47,6 +53,7 @@ Patch4:     0001-ephyr-Fix-incompatible-pointer-type-build-error.patch
 
 BuildRequires:  bison
 BuildRequires:  flex
+BuildRequires:  gawk
 BuildRequires:  gcc
 BuildRequires:  kernel-headers
 BuildRequires:  libXi-devel
@@ -76,7 +83,7 @@ BuildRequires:  pkgconfig(libdrm) >= 2.4.89
 BuildRequires:  pkgconfig(libselinux) >= 2.0.86
 BuildRequires:  pkgconfig(libsystemd) >= 209
 BuildRequires:  pkgconfig(libudev) >= 143
-%if !0%{?rhel}
+%if %{with unwind}
 BuildRequires:  pkgconfig(libunwind)
 %endif
 BuildRequires:  pkgconfig(libxcvt)
@@ -264,9 +271,9 @@ test `getminor extension` == %{extension_minor}
     -D glx=true \
     -D hal=false \
     -D input_thread=true \
-    -D int10=%{?!rhel:auto}%{?rhel:false} \
+    -D int10=%{!?with_int10:false}%{?with_int10:auto} \
     -D ipv6=true \
-    -D libunwind=%{?!rhel:true}%{?rhel:false} \
+    -D libunwind=%{!?with_unwind:false}%{?with_unwind:true} \
     -D linux_acpi=false \
     -D linux_apm=false \
     -D listen_local=true \
@@ -339,13 +346,11 @@ xargs tar cf - | (cd %{inst_srcdir} && tar xf -)
 find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 # Remove unwanted files/dirs
-{
-    find %{buildroot} -type f -name '*.la' | xargs rm -f -- || :
+find %{buildroot} -type f -name '*.la' -delete
 # wtf
-%ifnarch %{ix86} x86_64
-    rm -f %{buildroot}%{_libdir}/xorg/modules/lib{int10,vbe}.so
+%if %{without int10}
+rm -f %{buildroot}%{_libdir}/xorg/modules/lib{int10,vbe}.so
 %endif
-}
 
 
 %files common
@@ -376,7 +381,7 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 %{_libdir}/xorg/modules/libfbdevhw.so
 #%%{_libdir}/xorg/modules/libfb.so
 %{_libdir}/xorg/modules/libglamoregl.so
-%if !0%{?rhel}
+%if %{with int10}
 %{_libdir}/xorg/modules/libint10.so
 %endif
 %{_libdir}/xorg/modules/libshadow.so
