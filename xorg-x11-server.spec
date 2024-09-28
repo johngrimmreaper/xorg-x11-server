@@ -14,16 +14,10 @@
 
 %global pkgname xorg-server
 
-%ifarch %{ix86} x86_64
-%bcond int10 %[!0%{?rhel}]
-%endif
-
-%bcond unwind %[!0%{?rhel}]
-
 Summary:    X.Org X11 X server
 Name:       xorg-x11-server
 Version:    21.1.13
-Release:    3%{?dist}
+Release:    4%{?dist}
 URL:        http://www.x.org
 # SPDX
 License:    Adobe-Display-PostScript AND BSD-3-Clause AND DEC-3-Clause AND HPND AND HPND-sell-MIT-disclaimer-xserver AND HPND-sell-variant AND ICU AND ISC AND MIT AND MIT-open-group AND NTP AND SGI-B-2.0 AND SMLNJ AND X11 AND X11-distribute-modifications-variant
@@ -83,9 +77,7 @@ BuildRequires:  pkgconfig(libdrm) >= 2.4.89
 BuildRequires:  pkgconfig(libselinux) >= 2.0.86
 BuildRequires:  pkgconfig(libsystemd) >= 209
 BuildRequires:  pkgconfig(libudev) >= 143
-%if %{with unwind}
 BuildRequires:  pkgconfig(libunwind)
-%endif
 BuildRequires:  pkgconfig(libxcvt)
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(pciaccess) >= 0.12.901
@@ -263,7 +255,7 @@ test `getminor extension` == %{extension_minor}
     -D dpms=true \
     -D dri1=false \
     -D dri2=true \
-    -D dri3=%{?!rhel:true}%{?rhel:false} \
+    -D dri3=true \
     -D drm=true \
     -D dtrace=false \
     -D fallback_input_driver=libinput \
@@ -271,9 +263,9 @@ test `getminor extension` == %{extension_minor}
     -D glx=true \
     -D hal=false \
     -D input_thread=true \
-    -D int10=%{!?with_int10:false}%{?with_int10:auto} \
+    -D int10=false \
     -D ipv6=true \
-    -D libunwind=%{!?with_unwind:false}%{?with_unwind:true} \
+    -D libunwind=true \
     -D linux_acpi=false \
     -D linux_apm=false \
     -D listen_local=true \
@@ -347,10 +339,6 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 # Remove unwanted files/dirs
 find %{buildroot} -type f -name '*.la' -delete
-# wtf
-%if %{without int10}
-rm -f %{buildroot}%{_libdir}/xorg/modules/lib{int10,vbe}.so
-%endif
 
 
 %files common
@@ -381,9 +369,6 @@ rm -f %{buildroot}%{_libdir}/xorg/modules/lib{int10,vbe}.so
 %{_libdir}/xorg/modules/libfbdevhw.so
 #%%{_libdir}/xorg/modules/libfb.so
 %{_libdir}/xorg/modules/libglamoregl.so
-%if %{with int10}
-%{_libdir}/xorg/modules/libint10.so
-%endif
 %{_libdir}/xorg/modules/libshadow.so
 %{_libdir}/xorg/modules/libshadowfb.so
 %{_libdir}/xorg/modules/libvgahw.so
@@ -428,6 +413,10 @@ rm -f %{buildroot}%{_libdir}/xorg/modules/lib{int10,vbe}.so
 
 
 %changelog
+* Sat Sep 28 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-4
+- Remove all conditionals. Drop int10 everywhere and enable libunwind/dri3 on
+  ELN.
+
 * Fri Sep 27 2024 Simone Caronni <negativo17@gmail.com> - 21.1.13-3
 - Switch to meson, drop no longer required patch.
 - Drop Obsoletes/Provides that have been removed in ~2014.
