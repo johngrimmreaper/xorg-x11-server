@@ -41,6 +41,7 @@ Patch1:     0001-xfree86-use-modesetting-driver-by-default-on-GeForce.patch
 Patch2:     0001-xf86-dri2-Use-va_gl-as-vdpau_driver-for-Intel-i965-G.patch
 # because the display-managers are not ready yet, do not upstream
 Patch3:     0001-Fedora-hack-Make-the-suid-root-wrapper-always-start-.patch
+Patch4:     0001-Revert-xfree86-Set-appropriate-install_mode-for-suid.patch
 
 BuildRequires:  bison
 BuildRequires:  flex
