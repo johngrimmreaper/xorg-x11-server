@@ -46,7 +46,7 @@
 Summary:   X.Org X11 X server
 Name:      xorg-x11-server
 Version:   1.20.14
-Release:   36%{?gitdate:.%{gitdate}}%{?dist}
+Release:   37%{?gitdate:.%{gitdate}}%{?dist}
 URL:       http://www.x.org
 # SPDX
 License:   Adobe-Display-PostScript AND BSD-3-Clause AND DEC-3-Clause AND HPND AND HPND-sell-MIT-disclaimer-xserver AND HPND-sell-variant AND ICU AND ISC AND MIT AND MIT-open-group AND NTP AND SGI-B-2.0 AND SMLNJ AND X11 AND X11-distribute-modifications-variant
@@ -184,6 +184,28 @@ Patch1030: 0001-render-Avoid-possible-double-free-in-ProcRenderAddGl.patch
 
 # CVE-2024-9632
 Patch1031: 0001-xkb-Fix-buffer-overflow-in-_XkbSetCompatMap.patch
+
+# CVE-2025-26594: Use-after-free of the root cursor
+Patch1032: 0001-Cursor-Refuse-to-free-the-root-cursor.patch
+Patch1033: 0002-dix-keep-a-ref-to-the-rootCursor.patch
+# CVE-2025-26595: Buffer overflow in XkbVModMaskText()
+Patch1034: 0003-xkb-Fix-buffer-overflow-in-XkbVModMaskText.patch
+# CVE-2025-26596: Heap overflow in XkbWriteKeySyms()
+Patch1035: 0004-xkb-Fix-computation-of-XkbSizeKeySyms.patch
+# CVE-2025-26597: Buffer overflow in XkbChangeTypesOfKey()
+Patch1036: 0005-xkb-Fix-buffer-overflow-in-XkbChangeTypesOfKey.patch
+# CVE-2025-26598: Out-of-bounds write in CreatePointerBarrierClient()
+Patch1037: 0006-Xi-Fix-barrier-device-search.patch
+# CVE-2025-26599: Use of uninitialized pointer in compRedirectWindow()
+Patch1038: 0007-composite-Handle-failure-to-redirect-in-compRedirect.patch
+Patch1039: 0008-composite-initialize-border-clip-even-when-pixmap-al.patch
+# CVE-2025-26600: Use-after-free in PlayReleasedEvents()
+Patch1040: 0009-dix-Dequeue-pending-events-on-frozen-device-on-remov.patch
+# CVE-2025-26601: Use-after-free in SyncInitTrigger()
+Patch1041: 0010-sync-Do-not-let-sync-objects-uninitialized.patch
+Patch1042: 0011-sync-Check-values-before-applying-changes.patch
+Patch1043: 0012-sync-Do-not-fail-SyncAddTriggerToSyncObject.patch
+Patch1044: 0013-sync-Apply-changes-last-in-SyncChangeAlarmAttributes.patch
 
 ## Add new patches above; Fedora-specific patches below
 
@@ -606,6 +628,10 @@ find %{inst_srcdir}/hw/xfree86 -name \*.c -delete
 
 
 %changelog
+* Wed Feb 26 2025 Olivier Fourdan <ofourdan@redhat.com> - 1.20.14-37
+- CVE fix for: CVE-2025-26594, CVE-2025-26595, CVE-2025-26596, CVE-2025-26597,
+               CVE-2025-26598, CVE-2025-26599, CVE-2025-26600, CVE-2025-26601
+
 * Tue Oct 29 2024 José Expósito <jexposit@redhat.com> - 1.20.14-36
 - CVE fix for CVE-2024-9632
 
